@@ -3,272 +3,196 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Anti-Theft Admin Lookup</title>
+  <title>KAZIMO Admin Lookup</title>
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #0f172a;
-      color: #e2e8f0;
-      margin: 0;
-      padding: 20px;
-    }
-    .container {
-      max-width: 900px;
-      margin: 0 auto;
-    }
-    .card {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 18px;
-      margin-bottom: 18px;
-    }
-    h1, h2, h3 {
-      margin-top: 0;
-      color: #f8fafc;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-    }
-    label {
-      display: block;
-      font-size: 13px;
-      color: #94a3b8;
-      margin-bottom: 4px;
-    }
-    input {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 10px;
-      border-radius: 6px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #fff;
-    }
-    button {
-      margin-top: 14px;
-      padding: 10px 18px;
-      border: none;
-      border-radius: 6px;
-      background: #2563eb;
-      color: #fff;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    button:hover {
-      background: #1d4ed8;
-    }
-    .maps-btn {
-      display: inline-block;
-      margin-top: 10px;
-      padding: 9px 14px;
-      background: #16a34a;
-      color: #fff;
-      text-decoration: none;
-      border-radius: 6px;
-      font-weight: bold;
-    }
-    .error {
-      color: #f87171;
-      margin-top: 10px;
-      font-weight: bold;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
-      font-size: 13px;
-    }
-    th, td {
-      border: 1px solid #334155;
-      padding: 8px;
-      text-align: left;
-    }
-    th {
-      background: #0f172a;
-    }
-    .event-photo {
-      max-width: 220px;
-      border-radius: 6px;
-      margin-top: 8px;
-      display: block;
-    }
-    .event-item {
-      border-top: 1px solid #334155;
-      padding-top: 10px;
-      margin-top: 10px;
-    }
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; background: #050811; color: #f8fafc; padding: 20px; }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; color: #00f0ff; font-size: 24px; }
+    .sub { color: #94a3b8; font-size: 13px; margin-bottom: 20px; }
+    .card { background: #0b1222; border: 1px solid #1e293b; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 12px; color: #38bdf8; margin-bottom: 6px; font-weight: bold; }
+    input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #050811; color: #fff; font-size: 14px; }
+    button { margin-top: 14px; background: #0284c7; color: #fff; border: 0; padding: 11px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    button:hover { background: #0369a1; }
+    .status { color: #38bdf8; margin-top: 10px; font-size: 13px; min-height: 18px; }
+    .err { color: #f87171; }
+    a.map-btn { display: inline-block; margin-top: 10px; background: #16a34a; color: #fff; text-decoration: none; padding: 9px 14px; border-radius: 8px; font-weight: bold; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border-bottom: 1px solid #1e293b; padding: 8px; text-align: left; }
+    th { color: #94a3b8; font-size: 12px; }
+    .event-box { border: 1px solid #1e293b; border-radius: 10px; padding: 12px; margin-top: 10px; background: #050811; }
+    .event-box img { max-width: 240px; border-radius: 8px; display: block; margin-top: 8px; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="card">
-      <h1>Assisted Recovery — Admin Lookup</h1>
+  <div class="wrap">
+    <h1>KAZIMO ADMIN LOOKUP</h1>
+    <div class="sub">Phone aur Recovery PIN se device, live location, logs, aur security events check karein</div>
+
+    <form id="lookupForm" class="card">
       <div class="grid">
         <div>
-          <label for="apiUrl">Server URL</label>
-          <input id="apiUrl" type="text" value="http://localhost:3000" />
+          <label for="admin_password">ADMIN PASSWORD</label>
+          <input id="admin_password" type="password" placeholder="Enter admin password" />
         </div>
         <div>
-          <label for="adminPassword">Admin Password</label>
-          <input id="adminPassword" type="password" placeholder="Enter ADMIN_PASSWORD" />
+          <label for="owner_phone">OWNER PHONE</label>
+          <input id="owner_phone" type="text" placeholder="e.g. 03146566988 or 92314..." />
         </div>
         <div>
-          <label for="ownerPhone">Phone Number</label>
-          <input id="ownerPhone" type="text" placeholder="e.g. 03146566988 or 923146566988" />
-        </div>
-        <div>
-          <label for="recoveryPin">Recovery PIN</label>
-          <input id="recoveryPin" type="text" placeholder="e.g. 4829" />
+          <label for="recovery_pin">RECOVERY PIN</label>
+          <input id="recovery_pin" type="password" placeholder="Enter recovery PIN" />
         </div>
       </div>
-      <button onclick="lookupByPhone()">Search Report</button>
-      <div id="errorMsg" class="error"></div>
-    </div>
+      <button id="btnLookup" type="submit">LOOKUP DETAILS</button>
+      <div id="statusBox" class="status"></div>
+    </form>
 
-    <div id="resultArea" style="display: none;">
+    <div id="resultArea" class="hidden">
       <div class="card">
-        <h2>Device, Speed & Latest Time Detail</h2>
-        <div id="deviceSummary"></div>
-        <div id="latestLocation"></div>
+        <h2 style="margin:0 0 10px; font-size:18px; color:#38bdf8;">Device & Latest Location</h2>
+        <div id="summaryBox"></div>
+        <div id="mapLinkBox"></div>
       </div>
 
       <div class="card">
-        <h3>Security Events & Photos</h3>
-        <div id="eventsList"></div>
+        <h2 style="margin:0 0 6px; font-size:18px; color:#38bdf8;">Recent Location Logs</h2>
+        <div id="logsBox"></div>
       </div>
 
       <div class="card">
-        <h3>Recent Location Logs (Latest 15)</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>Time Detail</th>
-              <th>Lat, Lng</th>
-              <th>Speed (km/h)</th>
-              <th>Battery</th>
-              <th>SIM</th>
-              <th>Type</th>
-            </tr>
-          </thead>
-          <tbody id="logsBody"></tbody>
-        </table>
+        <h2 style="margin:0 0 6px; font-size:18px; color:#38bdf8;">Security Events</h2>
+        <div id="eventsBox"></div>
       </div>
     </div>
   </div>
 
   <script>
-    function normalizePhoneInput(rawPhone) {
-      if (!rawPhone) return '';
-      let digits = String(rawPhone).replace(/\D/g, '');
-      if (digits.startsWith('00')) {
-        digits = digits.slice(2);
-      }
-      if (digits.length === 11 && digits.startsWith('03')) {
-        digits = '92' + digits.slice(1);
-      }
-      return digits;
+    var API_BASE = 'https://antitheft-production.up.railway.app';
+
+    function esc(v) {
+      return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"')
+        .replace(/'/g, ''');
     }
 
-    function formatFullTime(isoValue) {
-      if (!isoValue) return '-';
-      const dt = new Date(isoValue);
-      if (Number.isNaN(dt.getTime())) return isoValue;
-      return `${dt.toLocaleString()} (${dt.toISOString()})`;
+    function setStatus(msg, isError) {
+      var box = document.getElementById('statusBox');
+      box.textContent = msg;
+      box.className = isError ? 'status err' : 'status';
     }
 
-    async function lookupByPhone() {
-      const errorEl = document.getElementById('errorMsg');
-      const resultEl = document.getElementById('resultArea');
-      errorEl.textContent = '';
-      resultEl.style.display = 'none';
+    document.getElementById('lookupForm').addEventListener('submit', function (e) {
+      e.preventDefault();
 
-      const apiUrl = document.getElementById('apiUrl').value.trim().replace(/\/$/, '');
-      const admin_password = document.getElementById('adminPassword').value;
-      const owner_phone = normalizePhoneInput(document.getElementById('ownerPhone').value.trim());
-      const recovery_pin = document.getElementById('recoveryPin').value.trim();
+      var resultArea = document.getElementById('resultArea');
+      var adminPassword = document.getElementById('admin_password').value.trim();
+      var ownerPhone = document.getElementById('owner_phone').value.trim();
+      var recoveryPin = document.getElementById('recovery_pin').value.trim();
 
-      if (!apiUrl || !admin_password || !owner_phone || !recovery_pin) {
-        errorEl.textContent = 'Please fill all fields.';
+      if (!adminPassword || !ownerPhone || !recoveryPin) {
+        setStatus('Admin password, owner phone, aur recovery PIN teeno bharo.', true);
         return;
       }
 
-      try {
-        const res = await fetch(`${apiUrl}/api/admin/lookup`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ admin_password, owner_phone, recovery_pin })
+      setStatus('Loading...', false);
+
+      fetch(API_BASE + '/api/admin/lookup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          admin_password: adminPassword,
+          owner_phone: ownerPhone,
+          recovery_pin: recoveryPin
+        })
+      })
+        .then(function (res) {
+          return res.json().then(function (data) {
+            return { ok: res.ok, status: res.status, data: data };
+          });
+        })
+        .then(function (out) {
+          if (!out.ok || !out.data || !out.data.success) {
+            resultArea.classList.add('hidden');
+            setStatus((out.data && out.data.error) || ('Lookup failed (' + out.status + ')'), true);
+            return;
+          }
+
+          setStatus('Loaded successfully.', false);
+          resultArea.classList.remove('hidden');
+
+          var data = out.data;
+          var dev = data.device || {};
+          var loc = data.latest_location;
+
+          document.getElementById('summaryBox').innerHTML =
+            '<div><strong>Owner:</strong> ' + esc(dev.owner_name) +
+            ' | <strong>Phone:</strong> ' + esc(data.owner_phone) +
+            ' | <strong>Folder:</strong> ' + esc(data.folder) + '</div>' +
+            '<div style="margin-top:6px;"><strong>Device:</strong> ' + esc(dev.device_model || 'N/A') + '</div>' +
+            '<div style="margin-top:6px;"><strong>Latest Location:</strong> ' +
+            (loc
+              ? esc(loc.lat) + ', ' + esc(loc.lng) +
+                ' | Speed: ' + esc(loc.speed_kmh) + ' km/h' +
+                ' | Battery: ' + esc(loc.battery !== null && loc.battery !== undefined ? loc.battery : 'N/A') + '%' +
+                ' | SIM: ' + esc(loc.sim_status || 'N/A') +
+                ' | Time: ' + esc(loc.local_time)
+              : 'No location logs yet') +
+            '</div>';
+
+          document.getElementById('mapLinkBox').innerHTML = data.google_maps_url
+            ? '<a class="map-btn" target="_blank" rel="noopener" href="' + esc(data.google_maps_url) + '">OPEN IN GOOGLE MAPS</a>'
+            : '';
+
+          var logs = data.recent_logs || [];
+          if (logs.length > 0) {
+            var rowsHtml = '';
+            for (var i = 0; i < logs.length; i++) {
+              var l = logs[i];
+              rowsHtml += '<tr>' +
+                '<td>' + esc(l.local_time) + '</td>' +
+                '<td>' + esc(l.lat) + ', ' + esc(l.lng) + '</td>' +
+                '<td>' + esc(l.speed_kmh) + ' km/h</td>' +
+                '<td>' + esc(l.battery !== null && l.battery !== undefined ? l.battery : '-') + '</td>' +
+                '<td>' + esc(l.sim_status || '-') + '</td>' +
+                '<td>' + esc(l.event_type || '-') + '</td>' +
+                '</tr>';
+            }
+            document.getElementById('logsBox').innerHTML =
+              '<table><thead><tr><th>Time</th><th>Lat, Lng</th><th>Speed</th><th>Battery</th><th>SIM</th><th>Event</th></tr></thead><tbody>' +
+              rowsHtml +
+              '</tbody></table>';
+          } else {
+            document.getElementById('logsBox').innerHTML = '<div class="sub">Koi location log nahi mila.</div>';
+          }
+
+          var events = data.security_events || [];
+          if (events.length > 0) {
+            var evHtml = '';
+            for (var j = 0; j < events.length; j++) {
+              var ev = events[j];
+              evHtml += '<div class="event-box">' +
+                '<div><strong>' + esc(ev.event_type) + '</strong> — ' + esc(ev.local_time) + '</div>' +
+                '<div style="margin-top:4px; color:#cbd5e1;">' + esc(ev.notes || '') + '</div>' +
+                (ev.photo_url ? '<img src="' + esc(ev.photo_url) + '" alt="Security Event Photo" />' : '') +
+                '</div>';
+            }
+            document.getElementById('eventsBox').innerHTML = evHtml;
+          } else {
+            document.getElementById('eventsBox').innerHTML = '<div class="sub">Koi security event nahi mila.</div>';
+          }
+        })
+        .catch(function (err) {
+          resultArea.classList.add('hidden');
+          setStatus('Request error: ' + err.message, true);
         });
-
-        const data = await res.json();
-        if (!res.ok || !data.success) {
-          errorEl.textContent = data.error || 'Lookup failed.';
-          return;
-        }
-
-        const dev = data.device || {};
-        const phoneDisplay = dev.owner_phone || data.owner_phone || owner_phone;
-        const folderDisplay = data.folder || `phone_${phoneDisplay}`;
-
-        document.getElementById('deviceSummary').innerHTML = `
-          <p><strong>Owner:</strong> ${dev.owner_name || phoneDisplay} (<strong>Phone:</strong> ${phoneDisplay})</p>
-          <p><strong>Storage Folder:</strong> ${folderDisplay} | <strong>Model:</strong> ${dev.device_model || '-'}</p>
-        `;
-
-        const latest = data.latest_location;
-        if (latest) {
-          const speedVal = latest.speed_kmh ?? 0;
-          document.getElementById('latestLocation').innerHTML = `
-            <p><strong>Speed:</strong> ${speedVal} km/h</p>
-            <p><strong>Time Detail:</strong> ${formatFullTime(latest.recorded_at)}</p>
-            <p><strong>Battery:</strong> ${latest.battery ?? '-'}% | <strong>SIM:</strong> ${latest.sim_status || '-'}</p>
-            ${data.google_maps_url
-              ? `<a class="maps-btn" href="${data.google_maps_url}" target="_blank">Open in Google Maps</a>`
-              : ''}
-          `;
-        } else {
-          document.getElementById('latestLocation').innerHTML = '<p>No location logs received yet.</p>';
-        }
-
-        const eventsDiv = document.getElementById('eventsList');
-        if (!data.security_events || data.security_events.length === 0) {
-          eventsDiv.innerHTML = '<p>No security events recorded.</p>';
-        } else {
-          eventsDiv.innerHTML = data.security_events.map(ev => `
-            <div class="event-item">
-              <div><strong>${ev.event_type}</strong> — Time: ${formatFullTime(ev.created_at)}</div>
-              ${ev.notes ? `<div>Notes: ${ev.notes}</div>` : ''}
-              ${ev.lat != null && ev.lng != null
-                ? `<div><a href="https://www.google.com/maps?q=${ev.lat},${ev.lng}" target="_blank">Event Location on Maps</a></div>`
-                : ''}
-              ${ev.photo_url ? `<img class="event-photo" src="${ev.photo_url}" alt="Security photo" />` : ''}
-            </div>
-          `).join('');
-        }
-
-        const logsBody = document.getElementById('logsBody');
-        if (!data.recent_logs || data.recent_logs.length === 0) {
-          logsBody.innerHTML = '<tr><td colspan="6">No logs found.</td></tr>';
-        } else {
-          logsBody.innerHTML = data.recent_logs.map(l => `
-            <tr>
-              <td>${formatFullTime(l.recorded_at)}</td>
-              <td>${l.lat}, ${l.lng}</td>
-              <td>${l.speed_kmh ?? 0} km/h</td>
-              <td>${l.battery ?? '-'}%</td>
-              <td>${l.sim_status || '-'}</td>
-              <td>${l.event_type || '-'}</td>
-            </tr>
-          `).join('');
-        }
-
-        resultEl.style.display = 'block';
-      } catch (err) {
-        errorEl.textContent = `Network error: ${err.message}`;
-      }
-    }
+    });
   </script>
 </body>
 </html>
