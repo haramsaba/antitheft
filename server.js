@@ -41,11 +41,25 @@ function getPhoneFolder(normalizedPhone) {
 function formatTimeDetail(isoOrDate) {
   const dt = isoOrDate ? new Date(isoOrDate) : new Date();
   if (Number.isNaN(dt.getTime())) {
-    return { iso: new Date().toISOString(), local: 'Invalid time' };
+    const now = new Date();
+    return {
+      iso: now.toISOString(),
+      local: now.toLocaleString('en-PK', {
+        timeZone: 'Asia/Karachi',
+        year: 'numeric',
+        month: 'short',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      })
+    };
   }
   return {
     iso: dt.toISOString(),
     local: dt.toLocaleString('en-PK', {
+      timeZone: 'Asia/Karachi',
       year: 'numeric',
       month: 'short',
       day: '2-digit',
