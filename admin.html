@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anti-Theft Admin Lookup</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    h1, h2, h3 {
+      margin-top: 0;
+      color: #f8fafc;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+    }
+    button {
+      margin-top: 14px;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 6px;
+      background: #2563eb;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    .maps-btn {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 9px 14px;
+      background: #16a34a;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+    .error {
+      color: #f87171;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #334155;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background: #0f172a;
+    }
+    .event-photo {
+      max-width: 220px;
+      border-radius: 6px;
+      margin-top: 8px;
+      display: block;
+    }
+    .event-item {
+      border-top: 1px solid #334155;
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Assisted Recovery — Admin Lookup</h1>
+      <div class="grid">
+        <div>
+          <label for="apiUrl">Server URL</label>
+          <input id="apiUrl" type="text" value="http://localhost:3000" />
+        </div>
+        <div>
+          <label for="adminPassword">Admin Password</label>
+          <input id="adminPassword" type="password" placeholder="Enter ADMIN_PASSWORD" />
+        </div>
+        <div>
+          <label for="ownerPhone">Phone Number</label>
+          <input id="ownerPhone" type="text" placeholder="e.g. 03146566988 or 923146566988" />
+        </div>
+        <div>
+          <label for="recoveryPin">Recovery PIN</label>
+          <input id="recoveryPin" type="text" placeholder="e.g. 4829" />
+        </div>
+      </div>
+      <button onclick="lookupByPhone()">Search Report</button>
+      <div id="errorMsg" class="error"></div>
+    </div>
+
+    <div id="resultArea" style="display: none;">
+      <div class="card">
+        <h2>Device, Speed & Latest Time Detail</h2>
+        <div id="deviceSummary"></div>
+        <div id="latestLocation"></div>
+      </div>
+
+      <div class="card">
+        <h3>Security Events & Photos</h3>
+        <div id="eventsList"></div>
+      </div>
+
+      <div class="card">
+        <h3>Recent Location Logs (Latest 15)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Time Detail</th>
+              <th>Lat, Lng</th>
+              <th>Speed (km/h)</th>
+              <th>Battery</th>
+              <th>SIM</th>
+              <th>Type</th>
+            </tr>
+          </thead>
+          <tbody id="logsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function normalizePhoneInput(rawPhone) {
+      if (!rawPhone) return '';
+      let digits = String(rawPhone).replace(/\D/g, '');
+      if (digits.startsWith('00')) {
+        digits = digits.slice(2);
+      }
+      if (digits.length === 11 && digits.startsWith('03')) {
+        digits = '92' + digits.slice(1);
+      }
+      return digits;
+    }
+
+    function formatFullTime(isoValue) {
+      if (!isoValue) return '-';
+      const dt = new Date(isoValue);
+      if (Number.isNaN(dt.getTime())) return isoValue;
+      return `${dt.toLocaleString()} (${dt.toISOString()})`;
+    }
+
+    async function lookupByPhone() {
+      const errorEl = document.getElementById('errorMsg');
+      const resultEl = document.getElementById('resultArea');
+      errorEl.textContent = '';
+      resultEl.style.display = 'none';
+
+      const apiUrl = document.getElementById('apiUrl').value.trim().replace(/\/$/, '');
+      const admin_password = document.getElementById('adminPassword').value;
+      const owner_phone = normalizePhoneInput(document.getElementById('ownerPhone').value.trim());
+      const recovery_pin = document.getElementById('recoveryPin').value.trim();
+
+      if (!apiUrl || !admin_password || !owner_phone || !recovery_pin) {
+        errorEl.textContent = 'Please fill all fields.';
+        return;
+      }
+
+      try {
+        const res = await fetch(`${apiUrl}/api/admin/lookup`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ admin_password, owner_phone, recovery_pin })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          errorEl.textContent = data.error || 'Lookup failed.';
+          return;
+        }
+
+        const dev = data.device || {};
+        const phoneDisplay = dev.owner_phone || data.owner_phone || owner_phone;
+        const folderDisplay = data.folder || `phone_${phoneDisplay}`;
+
+        document.getElementById('deviceSummary').innerHTML = `
+          <p><strong>Owner:</strong> ${dev.owner_name || phoneDisplay} (<strong>Phone:</strong> ${phoneDisplay})</p>
+          <p><strong>Storage Folder:</strong> ${folderDisplay} | <strong>Model:</strong> ${dev.device_model || '-'}</p>
+        `;
+
+        const latest = data.latest_location;
+        if (latest) {
+          const speedVal = latest.speed_kmh ?? 0;
+          document.getElementById('latestLocation').innerHTML = `
+            <p><strong>Speed:</strong> ${speedVal} km/h</p>
+            <p><strong>Time Detail:</strong> ${formatFullTime(latest.recorded_at)}</p>
+            <p><strong>Battery:</strong> ${latest.battery ?? '-'}% | <strong>SIM:</strong> ${latest.sim_status || '-'}</p>
+            ${data.google_maps_url
+              ? `<a class="maps-btn" href="${data.google_maps_url}" target="_blank">Open in Google Maps</a>`
+              : ''}
+          `;
+        } else {
+          document.getElementById('latestLocation').innerHTML = '<p>No location logs received yet.</p>';
+        }
+
+        const eventsDiv = document.getElementById('eventsList');
+        if (!data.security_events || data.security_events.length === 0) {
+          eventsDiv.innerHTML = '<p>No security events recorded.</p>';
+        } else {
+          eventsDiv.innerHTML = data.security_events.map(ev => `
+            <div class="event-item">
+              <div><strong>${ev.event_type}</strong> — Time: ${formatFullTime(ev.created_at)}</div>
+              ${ev.notes ? `<div>Notes: ${ev.notes}</div>` : ''}
+              ${ev.lat != null && ev.lng != null
+                ? `<div><a href="https://www.google.com/maps?q=${ev.lat},${ev.lng}" target="_blank">Event Location on Maps</a></div>`
+                : ''}
+              ${ev.photo_url ? `<img class="event-photo" src="${ev.photo_url}" alt="Security photo" />` : ''}
+            </div>
+          `).join('');
+        }
+
+        const logsBody = document.getElementById('logsBody');
+        if (!data.recent_logs || data.recent_logs.length === 0) {
+          logsBody.innerHTML = '<tr><td colspan="6">No logs found.</td></tr>';
+        } else {
+          logsBody.innerHTML = data.recent_logs.map(l => `
+            <tr>
+              <td>${formatFullTime(l.recorded_at)}</td>
+              <td>${l.lat}, ${l.lng}</td>
+              <td>${l.speed_kmh ?? 0} km/h</td>
+              <td>${l.battery ?? '-'}%</td>
+              <td>${l.sim_status || '-'}</td>
+              <td>${l.event_type || '-'}</td>
+            </tr>
+          `).join('');
+        }
+
+        resultEl.style.display = 'block';
+      } catch (err) {
+        errorEl.textContent = `Network error: ${err.message}`;
+      }
+    }
+  </script>
+</body>
+</html>
