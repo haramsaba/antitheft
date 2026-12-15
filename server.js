@@ -1,4 +1,3 @@
-require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const multer = require('multer');
@@ -17,7 +16,7 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const MAX_LOCATION_LOGS = 15;
 
 if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) {
-  console.error('Missing SUPABASE_URL or SUPABASE_SERVICE_KEY in .env');
+  console.error('Missing SUPABASE_URL or SUPABASE_SERVICE_KEY in environment variables');
   process.exit(1);
 }
 
