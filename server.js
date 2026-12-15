@@ -78,6 +78,154 @@ app.get('/', (req, res) => {
   res.json({ ok: true, service: 'antitheft-recovery-api' });
 });
 
+// Browser Admin Panel
+app.get('/admin', (req, res) => {
+  res.type('html').send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KAZIMO Admin Lookup</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #050811; color: #f8fafc; padding: 20px; }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; color: #00f0ff; font-size: 24px; }
+    .sub { color: #94a3b8; font-size: 13px; margin-bottom: 20px; }
+    .card { background: #0b1222; border: 1px solid #1e293b; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 12px; color: #38bdf8; margin-bottom: 6px; font-weight: 600; }
+    input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #050811; color: #fff; font-size: 14px; }
+    button { margin-top: 14px; background: #0284c7; color: #fff; border: 0; padding: 11px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    button:hover { background: #0369a1; }
+    .err { color: #f87171; margin-top: 10px; font-size: 13px; }
+    a.map-btn { display: inline-block; margin-top: 10px; background: #16a34a; color: #fff; text-decoration: none; padding: 9px 14px; border-radius: 8px; font-weight: 700; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border-bottom: 1px solid #1e293b; padding: 8px; text-align: left; }
+    th { color: #94a3b8; font-size: 12px; }
+    .event-box { border: 1px solid #1e293b; border-radius: 10px; padding: 12px; margin-top: 10px; background: #050811; }
+    .event-box img { max-width: 240px; border-radius: 8px; display: block; margin-top: 8px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>KAZIMO ADMIN LOOKUP</h1>
+    <div class="sub">Phone aur Recovery PIN se device, live location, logs, aur security events check karein</div>
+
+    <div class="card">
+      <div class="grid">
+        <div>
+          <label for="admin_password">ADMIN PASSWORD</label>
+          <input id="admin_password" type="password" placeholder="Enter admin password" />
+        </div>
+        <div>
+          <label for="owner_phone">OWNER PHONE</label>
+          <input id="owner_phone" type="text" placeholder="e.g. 03146566988 or 92314..." />
+        </div>
+        <div>
+          <label for="recovery_pin">RECOVERY PIN</label>
+          <input id="recovery_pin" type="password" placeholder="Enter recovery PIN" />
+        </div>
+      </div>
+      <button id="btnLookup" type="button">LOOKUP DETAILS</button>
+      <div id="errBox" class="err"></div>
+    </div>
+
+    <div id="resultArea" class="hidden">
+      <div class="card">
+        <h2 style="margin:0 0 10px; font-size:18px; color:#38bdf8;">Device & Latest Location</h2>
+        <div id="summaryBox"></div>
+        <div id="mapLinkBox"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 6px; font-size:18px; color:#38bdf8;">Recent Location Logs</h2>
+        <div id="logsBox"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 6px; font-size:18px; color:#38bdf8;">Security Events</h2>
+        <div id="eventsBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({
+      '&': '&', '<': '<', '>': '>', '"': '"', "'": '''
+    }[c]));
+
+    document.getElementById('btnLookup').addEventListener('click', async () => {
+      const errBox = document.getElementById('errBox');
+      const resultArea = document.getElementById('resultArea');
+      errBox.textContent = '';
+
+      const admin_password = document.getElementById('admin_password').value.trim();
+      const owner_phone = document.getElementById('owner_phone').value.trim();
+      const recovery_pin = document.getElementById('recovery_pin').value.trim();
+
+      if (!admin_password || !owner_phone || !recovery_pin) {
+        errBox.textContent = 'Admin password, owner phone, aur recovery PIN teeno bharo.';
+        return;
+      }
+
+      errBox.textContent = 'Loading...';
+
+      try {
+        const res = await fetch('/api/admin/lookup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ admin_password, owner_phone, recovery_pin })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          errBox.textContent = data.error || 'Lookup failed';
+          resultArea.classList.add('hidden');
+          return;
+        }
+
+        errBox.textContent = '';
+        resultArea.classList.remove('hidden');
+
+        const dev = data.device || {};
+        const loc = data.latest_location;
+        document.getElementById('summaryBox').innerHTML = \`
+          <div><strong>Owner:</strong> \${esc(dev.owner_name)} | <strong>Phone:</strong> \${esc(data.owner_phone)} | <strong>Folder:</strong> \${esc(data.folder)}</div>
+          <div style="margin-top:6px;"><strong>Device:</strong> \${esc(dev.device_model || 'N/A')}</div>
+          <div style="margin-top:6px;"><strong>Latest Location:</strong> \${loc ? \`\${esc(loc.lat)}, \${esc(loc.lng)} | Speed: \${esc(loc.speed_kmh)} km/h | Battery: \${esc(loc.battery ?? 'N/A')}% | SIM: \${esc(loc.sim_status ?? 'N/A')} | Time: \${esc(loc.local_time)}\` : 'No location logs yet'}</div>
+        \`;
+
+        document.getElementById('mapLinkBox').innerHTML = data.google_maps_url
+          ? \`<a class="map-btn" target="_blank" rel="noopener" href="\${esc(data.google_maps_url)}">OPEN IN GOOGLE MAPS</a>\`
+          : '';
+
+        const logs = data.recent_logs || [];
+        document.getElementById('logsBox').innerHTML = logs.length
+          ? \`<table><thead><tr><th>Time</th><th>Lat, Lng</th><th>Speed</th><th>Battery</th><th>SIM</th><th>Event</th></tr></thead><tbody>\${
+              logs.map((l) => \`<tr><td>\${esc(l.local_time)}</td><td>\${esc(l.lat)}, \${esc(l.lng)}</td><td>\${esc(l.speed_kmh)} km/h</td><td>\${esc(l.battery ?? '-')}</td><td>\${esc(l.sim_status ?? '-')}</td><td>\${esc(l.event_type ?? '-')}</td></tr>\`).join('')
+            }</tbody></table>\`
+          : '<div class="sub">Koi location log nahi mila.</div>';
+
+        const events = data.security_events || [];
+        document.getElementById('eventsBox').innerHTML = events.length
+          ? events.map((ev) => \`
+              <div class="event-box">
+                <div><strong>\${esc(ev.event_type)}</strong> — \${esc(ev.local_time)}</div>
+                <div style="margin-top:4px; color:#cbd5e1;">\${esc(ev.notes || '')}</div>
+                \${ev.photo_url ? \`<img src="\${esc(ev.photo_url)}" alt="Security Event Photo" />\` : ''}
+              </div>
+            \`).join('')
+          : '<div class="sub">Koi security event nahi mila.</div>';
+      } catch (e) {
+        errBox.textContent = 'Request error: ' + e.message;
+      }
+    });
+  </script>
+</body>
+</html>`);
+});
+
 // 1. Register or update user by phone number
 app.post('/api/register', async (req, res) => {
   try {
